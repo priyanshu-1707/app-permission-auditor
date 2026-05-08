@@ -1,0 +1,106 @@
+{
+  "database": "app_permission_auditor",
+
+  "collections": {
+
+    "users": {
+      "_id":        "ObjectId (auto)",
+      "name":       "string",
+      "email":      "string (unique)",
+      "password":   "hashed bytes (bcrypt)",
+      "role":       "string: 'user' | 'admin'",
+      "created_at": "datetime",
+      "scan_count": "integer"
+    },
+
+    "scans": {
+      "_id":     "ObjectId (auto)",
+      "user_id": "string (ref: users._id)",
+      "file_name": "string",
+      "metadata": {
+        "app_name":     "string",
+        "package":      "string",
+        "version_name": "string",
+        "version_code": "string",
+        "min_sdk":      "string",
+        "target_sdk":   "string",
+        "file_size_mb": "float",
+        "md5":          "string"
+      },
+      "permissions": [
+        {
+          "name":     "android.permission.RECORD_AUDIO",
+          "short":    "RECORD_AUDIO",
+          "risk":     "HIGH | MEDIUM | LOW",
+          "reason":   "string",
+          "category": "string"
+        }
+      ],
+      "perm_summary": {
+        "total": "int",
+        "high_count": "int",
+        "medium_count": "int",
+        "low_count": "int",
+        "categories": { "Location": 2, "Camera": 1 }
+      },
+      "trackers": [
+        {
+          "name":      "Google Analytics",
+          "company":   "Google LLC",
+          "category":  "Analytics",
+          "privacy":   "string",
+          "exodus_id": "int",
+          "signature": "com.google.firebase.analytics"
+        }
+      ],
+      "tracker_summary": {
+        "total":      "int",
+        "categories": { "Analytics": 2, "Advertising": 1 }
+      },
+      "risk": {
+        "score":          7.5,
+        "level":          "HIGH",
+        "color":          "#EF4444",
+        "recommendation": "string",
+        "factors":        [],
+        "breakdown":      {}
+      },
+      "urls":       ["https://..."],
+      "suspicious": ["root", "exec"],
+      "activities": ["com.example.MainActivity"],
+      "services":   [],
+      "scanned_at": "datetime",
+      "status":     "complete"
+    },
+
+    "reports": {
+      "_id":          "ObjectId",
+      "user_id":      "string",
+      "scan_id":      "string",
+      "app_name":     "string",
+      "package":      "string",
+      "risk_score":   "float",
+      "risk_level":   "string",
+      "generated_at": "datetime"
+    },
+
+    "tracker_db": {
+      "_id":        "ObjectId",
+      "name":       "string",
+      "company":    "string",
+      "category":   "string",
+      "signatures": ["string"],
+      "privacy":    "string",
+      "added_at":   "datetime",
+      "added_by":   "string (admin user_id)"
+    }
+
+  },
+
+  "indexes": {
+    "users":    ["email (unique)"],
+    "scans":    ["user_id", "scanned_at", "risk.level"],
+    "reports":  ["user_id", "scan_id"],
+    "tracker_db": ["signatures"]
+  }
+}

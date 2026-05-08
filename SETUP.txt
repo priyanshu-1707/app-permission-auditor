@@ -1,0 +1,95 @@
+╔══════════════════════════════════════════════════════════╗
+║       APP PERMISSION AUDITOR — COMPLETE SETUP GUIDE      ║
+║                    MCA Major Project                      ║
+╚══════════════════════════════════════════════════════════╝
+
+PROJECT STRUCTURE
+─────────────────
+app_permission_auditor/
+├── index.html              ← Main dashboard (9 modules)
+├── login.html              ← Login page
+├── signup.html             ← Registration page
+├── js/api.js               ← Frontend ↔ Backend connector
+├── database/mongodb_schema.json
+└── backend/
+    ├── app.py              ← ★ RUN THIS
+    ├── config.py
+    ├── create_admin.py     ← Run once
+    ├── requirements.txt
+    ├── .env
+    ├── models/             ← user, scan, report models
+    ├── routes/             ← auth, scan, report, admin
+    ├── services/           ← apk_analyzer, permissions, trackers, risk
+    └── utils/              ← jwt_auth, file_upload
+
+══════════════════════════════════════════
+ 5 COMMANDS TO RUN THE PROJECT
+══════════════════════════════════════════
+
+1. Start MongoDB
+   Windows: net start MongoDB
+   Mac:     brew services start mongodb-community
+   Linux:   sudo systemctl start mongodb
+
+2. Setup Python
+   cd app_permission_auditor/backend
+   python -m venv venv
+   venv\Scripts\activate        (Windows)
+   source venv/bin/activate     (Mac/Linux)
+
+3. Install packages
+   pip install -r requirements.txt
+
+4. Create admin user (ONE TIME)
+   python create_admin.py
+   → Email: admin@apkauditor.com  Password: admin123
+
+5. Run server
+   python app.py
+   → http://localhost:5000
+
+6. Open frontend
+   python -m http.server 8080
+   → http://localhost:8080/login.html
+
+══════════════════════════════════════════
+ API ENDPOINTS
+══════════════════════════════════════════
+
+POST   /api/auth/register
+POST   /api/auth/login
+GET    /api/auth/me
+
+POST   /api/scan/upload       ← real APK file
+GET    /api/scan/history
+GET    /api/scan/<id>
+DELETE /api/scan/<id>
+
+POST   /api/report/generate/<scan_id>
+GET    /api/report/download/<scan_id>?format=json|csv|html|pdf
+GET    /api/report/list
+
+GET    /api/admin/stats
+GET    /api/admin/users
+GET    /api/admin/scans
+GET    /api/admin/logs
+POST   /api/admin/tracker/add
+
+══════════════════════════════════════════
+ TROUBLESHOOTING
+══════════════════════════════════════════
+
+"No module named androguard"
+  pip install androguard==3.3.5
+
+"ServerSelectionTimeoutError"
+  MongoDB not running — start it first
+
+"Cannot connect to server" (in browser)
+  Flask not running — python app.py
+
+"CORS error"
+  Use http.server (Step 6), not file://
+
+Token expired
+  Login again to get fresh token
